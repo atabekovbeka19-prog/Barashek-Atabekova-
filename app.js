@@ -1,304 +1,57 @@
 
-const $ = id => document.getElementById(id);
+"use strict";
 
-const STORAGE_MARKERS = "barshek-markers-v2";
-const STORAGE_DRAWINGS = "barshek-drawings-v2";
+/* =================================
+   БАРАШЕК РИСУЕТ 3.0
+   ================================= */
 
-function load(key, fallback = []) {
+const $ = (id) => document.getElementById(id);
+
+const STORAGE_MARKERS = "barshek-markers-v3";
+const STORAGE_PALETTES = "barshek-palettes-v3";
+const STORAGE_DRAWINGS = "barshek-drawings-v3";
+
+function readStorage(key, fallback = []) {
   try {
-    return JSON.parse(localStorage.getItem(key)) || fallback;
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
     return fallback;
   }
 }
 
-function save(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    alert("Не удалось сохранить. Возможно, память браузера заполнена.");
+    return false;
+  }
 }
 
-let markers = load(STORAGE_MARKERS);
-let drawings = load(STORAGE_DRAWINGS);
+let markers = readStorage(STORAGE_MARKERS);
+let palettes = readStorage(STORAGE_PALETTES);
+let drawings = readStorage(STORAGE_DRAWINGS);
 
-// Вкладки
-document.querySelectorAll(".tab").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.classList.remove("active");
-    });
-    document.querySelectorAll(".panel").forEach(panel => {
-      panel.hidden = true;
-    });
-
-    button.classList.add("active");
-    const panel = $(button.dataset.tab);
-    if (panel) panel.hidden = false;
-  });
-});
-
-// Цвета
-function validHex(value) {
-  return /^#[0-9a-fA-F]{6}$/.test(value);
+function validHex(hex) {
+  return /^#[0-9a-f]{6}$/i.test(hex);
 }
 
-function rgb(hex) {
+function hexToRgb(hex) {
+  const value = hex.replace("#", "");
   return {
-    r: parseInt(hex.slice(1, 3), 16),
-    g: parseInt(hex.slice(3, 5), 16),
-    b: parseInt(hex.slice(5, 7), 16)
+    r: parseInt(value.slice(0, 2), 16),
+    g: parseInt(value.slice(2, 4), 16),
+    b: parseInt(value.slice(4, 6), 16)
   };
 }
 
-function colorDistance(a, b) {
-  const x = rgb(a);
-  const y = rgb(b);
-  return Math.sqrt(
-    (x.r - y.r) ** 2 +
-    (x.g - y.g) ** 2 +
-    (x.b - y.b) ** 2
-  );
+function rgbToHex(r, g, b) {
+  return "#" + [r, g, b]
+    .map(x => Math.round(x).toString(16).padStart(2, "0"))
+    .join("");
 }
 
-function showColor(hex, title, subtitle = "") {
-  const div = document.createElement("div");
-  div.className = "color-result";
-
-  const dot = document.createElement("span");
-  dot.className = "dot";
-  dot.style.background = hex;
-
-  const info = document.createElement("div");
-  info.className = "marker-info";
-
-  const name = document.createElement("strong");
-  name.textContent = title;
-
-  const detail = document.createElement("small");
-  detail.textContent = subtitle || hex.toUpperCase();
-
-  info.append(name, detail,);
-
-  const copy = document.createElement("button");
-  copy.textContent = "Копировать HEX";
-  copy.addEventListener("click", () => copyText(hex.toUpperCase()));
-
-  div.append(dot, info, copy);
-  return div;
-}
-
-function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(() => alert("Скопировано! 💗"));
-  } else {
-    const input = document.createElement("textarea");
-    input.value = text;
-    document.body.append(input);
-    input.select();
-    document.execCommand("copy");
-    input.remove();
-    alert("Скопировано! 💗");
-  }
-}
-
-// Подбор похожих маркеров
-function findMatches() {
-  const color = $("match-color").value;
-  const results = $("match-results");
-  results.replaceChildren();
-
-  const sorted = markers
-    .filter(marker => validHex(marker.color))
-    .map(marker => ({
-      marker,
-      distance: colorDistance(color, marker.color)
-    }))
-    .sort((a, b) => a.distance - b.distance)
-    .slice(0, 20);
-
-  if (!sorted.length) {
-    results.textContent =
-      "Пока нет маркеров в базе. Добавь свои маркеры во вкладке «Маркеры» 💗";
-    return;
-  }
-
-  sorted.forEach(item => {
-    results.append(showColor(
-      item.marker.color,
-      item.marker.name,
-      item.marker.brand + " · " + item.marker.color.toUpperCase()
-    ));
-  });
-}
-
-$("find-match").addEventListener("click", findMatches);
-
-$("match-color").addEventListener("input", event => {
-  $("match-hex").value = event.target.value.toUpperCase();
-});
-
-$("match-hex").addEventListener("change", event => {
-  const value = event.target.value.trim();
-  if (validHex(value)) {
-    $("match-color").value = value;
-  }
-});
-
-// Каталог маркеров
-function renderMarkers() {
-  const list = $("marker-list");
-  const query = $("marker-search").value.toLowerCase().trim();
-  list.replaceChildren();
-
-  const filtered = markers.filter(marker =>
-    [marker.brand, marker.name, marker.color]
-      .join(" ")
-      .toLowerCase()
-      .includes(query)
-  );
-
-  if (!filtered.length) {
-    list.textContent = "Ничего не найдено.";
-    return;
-  }
-
-  filtered.forEach(marker => {
-    const row = document.createElement("div");
-    row.className = "marker";
-
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    dot.style.background = marker.color;
-
-    const info = document.createElement("div");
-    info.className = "marker-info";
-
-    const name = document.createElement("strong");
-    name.textContent = marker.name;
-
-    const detail = document.createElement("small");
-    detail.textContent = marker.brand + " · " + marker.color.toUpperCase();
-
-    info.append(name, detail);
-
-    const remove = document.createElement("button");
-    remove.className = "remove";
-    remove.textContent = "Удалить";
-    remove.addEventListener("click", () => {
-      markers = markers.filter(item => item.id !== marker.id);
-      save(STORAGE_MARKERS, markers);
-      renderMarkers();
-    });
-
-    row.append(dot, info, remove);
-    list.append(row);
-  });
-}
-
-$("marker-search").addEventListener("input", renderMarkers);
-
-$("add-marker").addEventListener("click", () => {
-  const brand = $("brand").value;
-  const name = $("marker-name").value.trim();
-  const color = $("marker-color").value;
-
-  if (!name) {
-    alert("Напиши номер или название маркера.");
-    return;
-  }
-
-  markers.push({
-    id: Date.now().toString(),
-    brand,
-    name,
-    color
-  });
-
-  save(STORAGE_MARKERS, markers);
-  $("marker-name").value = "";
-  renderMarkers();
-
-  alert("Маркер добавлен! 🖍️");
-});
-
-// Фото и выбор цвета
-const photoInput = $("photo-input");
-const photoCanvas = $("photo-canvas");
-const photoContext = photoCanvas.getContext("2d", {
-  willReadFrequently: true
-});
-
-let photoLoaded = false;
-let selectedPhotoColor = null;
-
-photoInput.addEventListener("change", event => {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    alert("Выбери изображение.");
-    return;
-  }
-
-  const image = new Image();
-  const url = URL.createObjectURL(file);
-
-  image.onload = () => {
-    const scale = Math.min(
-      1,
-      1200 / image.width,
-      900 / image.height
-    );
-
-    photoCanvas.width = Math.round(image.width * scale);
-    photoCanvas.height = Math.round(image.height * scale);
-
-    photoContext.drawImage(
-      image,
-      0,
-      0,
-      photoCanvas.width,
-      photoCanvas.height
-    );
-
-    photoLoaded = true;
-    URL.revokeObjectURL(url);
-  };
-
-  image.onerror = () => {
-    alert("Не удалось открыть фотографию.");
-    URL.revokeObjectURL(url);
-  };
-
-  image.src = url;
-});
-
-photoCanvas.addEventListener("click", event => {
-  if (!photoLoaded) return;
-
-  const rect = photoCanvas.getBoundingClientRect();
-  const x = Math.floor(
-    (event.clientX - rect.left) * photoCanvas.width / rect.width
-  );
-  const y = Math.floor(
-    (event.clientY - rect.top) * photoCanvas.height / rect.height
-  );
-
-  const pixel = photoContext.getImageData(x, y, 1, 1).data;
-
-  selectedPhotoColor = "#" +
-    [pixel[0], pixel[1], pixel[2]]
-      .map(value => value.toString(16).padStart(2, "0"))
-      .join("");
-
-  $("photo-swatch").style.background = selectedPhotoColor;
-  $("photo-hex").textContent = selectedPhotoColor.toUpperCase();
-  $("copy-photo-color").disabled = false;
-});
-
-$("copy-photo-color").addEventListener("click", () => {
-  if (selectedPhotoColor) copyText(selectedPhotoColor);
-});
-
-// Цветовые сочетания
 function hslToHex(h, s, l) {
   h = ((h % 360) + 360) % 360;
   s /= 100;
@@ -317,60 +70,243 @@ function hslToHex(h, s, l) {
   else if (h < 300) [r, g, b] = [x, 0, c];
   else [r, g, b] = [c, 0, x];
 
-  return "#" + [r, g, b].map(v =>
-    Math.round((v + m) * 255)
-      .toString(16)
-      .padStart(2, "0")
-  ).join("");
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
 }
 
-function hexToHsl(hex) {
-  const { r, g, b } = rgb(hex);
-  const R = r / 255, G = g / 255, B = b / 255;
-  const max = Math.max(R, G, B);
-  const min = Math.min(R, G, B);
+function colorDistance(a, b) {
+  const x = hexToRgb(a);
+  const y = hexToRgb(b);
+
+  return Math.sqrt(
+    (x.r - y.r) ** 2 +
+    (x.g - y.g) ** 2 +
+    (x.b - y.b) ** 2
+  );
+}
+
+function closestMarkers(color, limit = 3) {
+  return [...markers]
+    .filter(m => validHex(m.color))
+    .map(m => ({ ...m, distance: colorDistance(color, m.color) }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, limit);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function notify(message) {
+  alert(message);
+}
+
+/* =================================
+   ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ
+   ================================= */
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => {
+    const name = button.dataset.tab;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    document.querySelectorAll(".page").forEach(page => {
+      page.hidden = page.id !== name;
+    });
+
+    if (name === "catalog") renderCatalog();
+    if (name === "saved") renderSaved();
+  });
+});
+
+/* =================================
+   КАТАЛОГ МАРКЕРОВ
+   ================================= */
+
+function renderCatalog() {
+  const list = $("catalog-list");
+  const query = $("catalog-search").value.trim().toLowerCase();
+
+  const filtered = markers.filter(marker => {
+    return [
+      marker.brand,
+      marker.name,
+      marker.color
+    ].join(" ").toLowerCase().includes(query);
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = "<p>Маркеров пока нет. Добавь первый! 🖍️</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(marker => `
+    <div class="marker-card">
+      <span class="color-swatch"
+        style="background:${marker.color}"></span>
+      <div style="flex:1;min-width:0">
+        <strong>${escapeHTML(marker.brand)}</strong>
+        <div>${escapeHTML(marker.name)}</div>
+        <small>${marker.color.toUpperCase()}</small>
+      </div>
+      <button data-remove-marker="${escapeHTML(marker.id)}">
+        Удалить
+      </button>
+    </div>
+  `).join("");
+}
+
+$("add-marker").addEventListener("click", () => {
+  const brand = $("marker-brand").value;
+  const name = $("marker-code").value.trim();
+  const color = $("marker-hex").value;
+
+  if (!name) {
+    notify("Напиши номер или название маркера.");
+    return;
+  }
+
+  markers.push({
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    brand,
+    name,
+    color
+  });
+
+  if (!writeStorage(STORAGE_MARKERS, markers)) {
+    markers.pop();
+    return;
+  }
+
+  $("marker-code").value = "";
+  renderCatalog();
+  notify("Маркер добавлен! 💗");
+});
+
+$("catalog-search").addEventListener("input", renderCatalog);
+
+$("catalog-list").addEventListener("click", event => {
+  const button = event.target.closest("[data-remove-marker]");
+  if (!button) return;
+
+  const id = button.dataset.removeMarker;
+  markers = markers.filter(marker => marker.id !== id);
+  writeStorage(STORAGE_MARKERS, markers);
+  renderCatalog();
+});
+
+/* =================================
+   ПОДБОР ПОХОЖИХ ЦВЕТОВ
+   ================================= */
+
+$("target-color").addEventListener("input", () => {
+  $("target-hex").value = $("target-color").value.toUpperCase();
+});
+
+$("target-hex").addEventListener("input", () => {
+  const value = $("target-hex").value.trim();
+  if (validHex(value)) $("target-color").value = value;
+});
+
+$("search-similar").addEventListener("click", () => {
+  const color = $("target-color").value;
+  const results = $("similar-results");
+
+  if (!markers.length) {
+    results.innerHTML = "<p>Сначала добавь маркеры в каталог.</p>";
+    return;
+  }
+
+  const matches = closestMarkers(color, markers.length);
+
+  results.innerHTML = `
+    <h3>Твой цвет: ${color.toUpperCase()}</h3>
+    ${matches.map(marker => `
+      <div class="marker-card">
+        <span class="color-swatch"
+          style="background:${marker.color}"></span>
+        <div>
+          <strong>${escapeHTML(marker.brand)} ${escapeHTML(marker.name)}</strong>
+          <div>${marker.color.toUpperCase()}</div>
+          <small>Разница оттенков: ${Math.round(marker.distance)}</small>
+        </div>
+      </div>
+    `).join("")}
+  `;
+});
+
+/* =================================
+   СОЧЕТАНИЯ ЦВЕТОВ
+   ================================= */
+
+function getHarmony(type, base) {
+  const rgb = hexToRgb(base);
+  const max = Math.max(rgb.r, rgb.g, rgb.b) / 255;
+  const min = Math.min(rgb.r, rgb.g, rgb.b) / 255;
   const delta = max - min;
 
   let h = 0;
   if (delta) {
-    if (max === R) h = 60 * (((G - B) / delta) % 6);
-    else if (max === G) h = 60 * ((B - R) / delta + 2);
-    else h = 60 * ((R - G) / delta + 4);
+    if (max === rgb.r / 255) h = 60 * (((rgb.g - rgb.b) / 255 / delta) % 6);
+    else if (max === rgb.g / 255) h = 60 * ((rgb.b - rgb.r) / 255 / delta + 2);
+    else h = 60 * ((rgb.r - rgb.g) / 255 / delta + 4);
   }
+
+  if (h < 0) h += 360;
 
   const l = (max + min) / 2;
   const s = delta ? delta / (1 - Math.abs(2 * l - 1)) : 0;
 
-  return [h, s * 100, l * 100];
+  const H = h;
+  const S = s * 100;
+  const L = l * 100;
+
+  if (type === "pastel") {
+    return [0, 45, 90, 160, 210].map((offset, i) =>
+      hslToHex(H + offset, 45, 78 + (i % 2) * 8)
+    );
+  }
+
+  if (type === "analog") {
+    return [-60, -30, 0, 30, 60].map(offset =>
+      hslToHex(H + offset, S * 100 / 100, L * 100 / 100)
+    );
+  }
+
+  if (type === "contrast") {
+    return [0, 180, 160, 200, 30].map(offset =>
+      hslToHex(H + offset, Math.max(45, S), L)
+    );
+  }
+
+  if (type === "triad") {
+    return [0, 120, 240, 30, 210].map(offset =>
+      hslToHex(H + offset, Math.max(45, S), L)
+    );
+  }
+
+  return [base];
 }
 
 function renderHarmony(type) {
-  const base = $("harmony-color").value;
-  const [h, s, l] = hexToHsl(base);
+  const base = $("harmony-base").value;
+  const colors = getHarmony(type, base);
 
-  let colors = [];
-
-  if (type === "complement") {
-    colors = [h, h + 180];
-  } else if (type === "analogous") {
-    colors = [h - 30, h, h + 30];
-  } else if (type === "triad") {
-    colors = [h, h + 120, h + 240];
-  } else {
-    colors = [l - 25, l - 10, l, l + 10, l + 25]
-      .map(lightness => hslToHex(h, s, Math.max(5, Math.min(95, lightness))));
-  }
-
-  if (type !== "mono") {
-    colors = colors.map(hue => hslToHex(hue, s, l));
-  }
-
-  const results = $("harmony-results");
-  results.replaceChildren();
-
-  colors.forEach(color => {
-    results.append(showColor(color, color.toUpperCase(), "Цвет сочетания"));
-  });
+  $("harmony-list").innerHTML = colors.map(color => `
+    <div class="color-card">
+      <span class="color-swatch" style="background:${color}"></span>
+      <strong>${color.toUpperCase()}</strong>
+      <button data-copy-color="${color}">Копировать</button>
+    </div>
+  `).join("");
 }
 
 document.querySelectorAll("[data-harmony]").forEach(button => {
@@ -379,12 +315,163 @@ document.querySelectorAll("[data-harmony]").forEach(button => {
   });
 });
 
-$("harmony-color").addEventListener("input", () => {
-  renderHarmony("analogous");
+$("harmony-base").addEventListener("input", () => {
+  renderHarmony("pastel");
 });
 
-// Рисовалка
-const canvas = $("drawing-canvas");
+/* =================================
+   РАСКРАСКА ПО НОМЕРАМ
+   ================================= */
+
+let currentNumberPalette = [];
+let numberImageUrl = "";
+
+$("number-image").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    notify("Выбери файл изображения.");
+    return;
+  }
+
+  if (numberImageUrl) URL.revokeObjectURL(numberImageUrl);
+  numberImageUrl = URL.createObjectURL(file);
+
+  $("number-preview").innerHTML = `
+    <img src="${numberImageUrl}" alt="Твоя раскраска">
+  `;
+});
+
+function makeNumberColors(count, style) {
+  const colors = [];
+
+  const settings = {
+    pastel: { s: 48, l: 78 },
+    bright: { s: 90, l: 52 },
+    natural: { s: 48, l: 48 },
+    dark: { s: 65, l: 30 },
+    random: { s: 85, l: 55 }
+  }[style] || { s: 60, l: 60 };
+
+  const startHue = Math.floor(Math.random() * 360);
+
+  for (let i = 0; i < count; i++) {
+    const hue = style === "random"
+      ? Math.floor(Math.random() * 360)
+      : startHue + i * (360 / Math.max(count, 1));
+
+    const light = style === "pastel"
+      ? Math.min(88, settings.l + (i % 3) * 4)
+      : style === "dark"
+        ? Math.max(20, settings.l + (i % 3) * 5)
+        : settings.l;
+
+    colors.push(hslToHex(hue, settings.s, light));
+  }
+
+  return colors;
+}
+
+function renderNumberPalette() {
+  const container = $("number-palette");
+
+  if (!currentNumberPalette.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = currentNumberPalette.map((item, index) => {
+    const matches = closestMarkers(item.color, 1);
+    const match = matches[0];
+
+    return `
+      <div class="color-card">
+        <div style="flex:1;min-width:0">
+          <strong>Номер ${escapeHTML(item.number)}</strong>
+          <div>${item.color.toUpperCase()}</div>
+          <small>
+            ${match
+              ? "Ближайший маркер: " +
+                escapeHTML(match.brand) + " " + escapeHTML(match.name)
+              : "Маркера такого оттенка пока нет в твоём каталоге"}
+          </small>
+        </div>
+        <input type="color"
+          data-number-color="${index}"
+          value="${item.color}"
+          aria-label="Изменить цвет номера ${escapeHTML(item.number)}">
+      </div>
+    `;
+  }).join("");
+}
+
+$("make-palette").addEventListener("click", () => {
+  const numbers = [...new Set(
+    $("number-list").value
+      .split(/[,;\s]+/)
+      .map(x => x.trim())
+      .filter(x => /^\d+$/.test(x))
+  )];
+
+  if (!numbers.length) {
+    notify("Введи номера участков, например: 1, 2, 3, 4, 5.");
+    return;
+  }
+
+  if (numbers.length > 100) {
+    notify("Пока можно подобрать цвета максимум для 100 номеров.");
+    return;
+  }
+
+  const style = $("number-style").value;
+  const colors = makeNumberColors(numbers.length, style);
+
+  currentNumberPalette = numbers.map((number, i) => ({
+    number,
+    color: colors[i]
+  }));
+
+  renderNumberPalette();
+});
+
+$("number-palette").addEventListener("input", event => {
+  const input = event.target.closest("[data-number-color]");
+  if (!input) return;
+
+  const index = Number(input.dataset.numberColor);
+  if (!currentNumberPalette[index]) return;
+
+  currentNumberPalette[index].color = input.value;
+  renderNumberPalette();
+});
+
+$("save-palette").addEventListener("click", () => {
+  if (!currentNumberPalette.length) {
+    notify("Сначала создай палитру.");
+    return;
+  }
+
+  const name = prompt("Как назвать палитру?", "Моя раскраска");
+  if (name === null) return;
+
+  palettes.push({
+    id: Date.now().toString(),
+    name: name.trim() || "Моя палитра",
+    items: currentNumberPalette.map(item => ({ ...item })),
+    date: new Date().toLocaleDateString("ru-RU")
+  });
+
+  if (writeStorage(STORAGE_PALETTES, palettes)) {
+    notify("Палитра сохранена! 💗");
+  }
+});
+
+/* =================================
+   РИСОВАЛКА
+   ================================= */
+
+const canvas = $("canvas");
 const ctx = canvas.getContext("2d");
 
 ctx.fillStyle = "#ffffff";
@@ -392,61 +479,87 @@ ctx.fillRect(0, 0, canvas.width, canvas.height);
 
 let drawing = false;
 let erasing = false;
-let brushSize = 5;
+let lastPoint = null;
 let history = [];
 
 function rememberCanvas() {
+  if (history.length >= 30) history.shift();
   history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
-  if (history.length > 30) history.shift();
 }
 
-function point(event) {
+function restoreCanvas() {
+  if (!history.length) {
+    notify("Пока нечего отменять.");
+    return;
+  }
+
+  ctx.putImageData(history.pop(), 0, 0);
+}
+
+function canvasPoint(event) {
   const rect = canvas.getBoundingClientRect();
+
   return {
     x: (event.clientX - rect.left) * canvas.width / rect.width,
     y: (event.clientY - rect.top) * canvas.height / rect.height
   };
 }
 
-canvas.addEventListener("pointerdown", event => {
-  event.preventDefault();
-  drawing = true;
-  rememberCanvas();
+function startDrawing(event) {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
 
-  const p = point(event);
+  event.preventDefault();
+  rememberCanvas();
+  drawing = true;
+  lastPoint = canvasPoint(event);
+
+  try {
+    canvas.setPointerCapture(event.pointerId);
+  } catch {}
+
   ctx.beginPath();
-  ctx.moveTo(p.x, p.y);
-  ctx.lineTo(p.x + 0.1, p.y + 0.1);
-  ctx.strokeStyle = erasing ? "#ffffff" : $("draw-color").value;
-  ctx.lineWidth = brushSize;
+  ctx.arc(
+    lastPoint.x,
+    lastPoint.y,
+    Math.max(1, Number($("brush-size").value) / 2),
+    0,
+    Math.PI * 2
+  );
+  ctx.fillStyle = erasing ? "#ffffff" : $("brush-color").value;
+  ctx.fill();
+}
+
+function drawMove(event) {
+  if (!drawing || !lastPoint) return;
+  event.preventDefault();
+
+  const point = canvasPoint(event);
+
+  ctx.beginPath();
+  ctx.moveTo(lastPoint.x, lastPoint.y);
+  ctx.lineTo(point.x, point.y);
+  ctx.lineWidth = Number($("brush-size").value);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  ctx.strokeStyle = erasing ? "#ffffff" : $("brush-color").value;
   ctx.stroke();
 
-  canvas.setPointerCapture(event.pointerId);
-});
-
-canvas.addEventListener("pointermove", event => {
-  if (!drawing) return;
-  event.preventDefault();
-
-  const p = point(event);
-  ctx.lineTo(p.x, p.y);
-  ctx.stroke();
-});
+  lastPoint = point;
+}
 
 function stopDrawing() {
   drawing = false;
-  ctx.beginPath();
+  lastPoint = null;
 }
 
+canvas.addEventListener("pointerdown", startDrawing);
+canvas.addEventListener("pointermove", drawMove);
 canvas.addEventListener("pointerup", stopDrawing);
 canvas.addEventListener("pointercancel", stopDrawing);
 canvas.addEventListener("lostpointercapture", stopDrawing);
 
-$("brush-size").addEventListener("input", event => {
-  brushSize = Number(event.target.value);
-  $("brush-value").textContent = brushSize;
+$("brush-size").addEventListener("input", () => {
+  $("brush-label").textContent = $("brush-size").value;
 });
 
 $("eraser").addEventListener("click", () => {
@@ -454,143 +567,208 @@ $("eraser").addEventListener("click", () => {
   $("eraser").textContent = erasing ? "Кисть" : "Ластик";
 });
 
-$("draw-color").addEventListener("input", () => {
-  erasing = false;
-  $("eraser").textContent = "Ластик";
-});
+$("undo").addEventListener("click", restoreCanvas);
 
-$("undo").addEventListener("click", () => {
-  const previous = history.pop();
-  if (previous) ctx.putImageData(previous, 0, 0);
-});
-
-$("clear-canvas").addEventListener("click", () => {
+$("clear").addEventListener("click", () => {
   if (!confirm("Очистить весь рисунок?")) return;
+
   rememberCanvas();
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 });
 
-$("download-drawing").addEventListener("click", () => {
+$("download").addEventListener("click", () => {
   const link = document.createElement("a");
   link.download = "barashek-risunok.png";
   link.href = canvas.toDataURL("image/png");
   link.click();
 });
 
-function renderDrawings() {
-  const list = $("saved-list");
-  list.replaceChildren();
-
-  if (!drawings.length) {
-    list.textContent = "Здесь пока нет сохранённых рисунков.";
-    return;
-  }
-
-  drawings.forEach((drawing, index) => {
-    const item = document.createElement("div");
-    item.className = "saved-item";
-
-    const image = document.createElement("img");
-    image.src = drawing.image;
-    image.alt = drawing.name;
-    image.style.width = "110px";
-    image.style.borderRadius = "10px";
-
-    const name = document.createElement("strong");
-    name.textContent = drawing.name;
-
-    const open = document.createElement("button");
-    open.textContent = "Открыть";
-    open.addEventListener("click", () => {
-      const img = new Image();
-      img.onload = () => {
-        rememberCanvas();
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        document.querySelector('[data-tab="draw"]').click();
-      };
-      img.src = drawing.image;
-    });
-
-    const remove = document.createElement("button");
-    remove.className = "remove";
-    remove.textContent = "Удалить";
-    remove.addEventListener("click", () => {
-      drawings.splice(index, 1);
-      save(STORAGE_DRAWINGS, drawings);
-      renderDrawings();
-    });
-
-    item.append(image, name, open, remove);
-    list.append(item);
-  });
-}
-
 $("save-drawing").addEventListener("click", () => {
-  const name = prompt("Как назовём рисунок?", "Мой рисунок");
-  if (!name) return;
+  const name = prompt("Название рисунка:", "Мой рисунок");
+  if (name === null) return;
 
-  drawings.unshift({
-    name,
-    image: canvas.toDataURL("image/png"),
-    date: new Date().toISOString()
+  drawings.push({
+    id: Date.now().toString(),
+    name: name.trim() || "Мой рисунок",
+    image: canvas.toDataURL("image/jpeg", 0.85),
+    date: new Date().toLocaleDateString("ru-RU")
   });
 
-  try {
-    save(STORAGE_DRAWINGS, drawings);
-    renderDrawings();
-    alert("Рисунок сохранён! 💗");
-  } catch {
-    drawings.shift();
-    alert("Не хватило места для сохранения. Скачай рисунок на устройство.");
+  if (writeStorage(STORAGE_DRAWINGS, drawings)) {
+    notify("Рисунок сохранён! 💗");
   }
 });
 
-// Палитра из 1024 оттенков
-const palette = [];
-for (let h = 0; h < 360; h += 22.5) {
-  for (let s = 35; s <= 100; s += 9.285714) {
-    for (let l = 25; l <= 80; l += 7.857143) {
-      palette.push(hslToHex(h, Math.round(s), Math.round(l)));
+/* =================================
+   ПАЛИТРА ИЗ 1024 ЦВЕТОВ
+   ================================= */
+
+const allColors = [];
+
+for (let h = 0; h < 16; h++) {
+  for (let s = 0; s < 8; s++) {
+    for (let l = 0; l < 8; l++) {
+      allColors.push(
+        hslToHex(
+          h * 22.5,
+          25 + s * 10,
+          15 + l * 10
+        )
+      );
     }
   }
 }
 
-function renderPalette() {
+function renderColorGrid() {
   const query = $("palette-search").value.trim().toLowerCase();
-  const colors = palette.filter(color => color.includes(query));
-  const container = $("color-palette");
-  container.replaceChildren();
+
+  const filtered = allColors.filter(color =>
+    color.toLowerCase().includes(query)
+  );
 
   $("palette-count").textContent =
-    "Показано оттенков: " + colors.length + " из " + palette.length;
+    `Оттенков показано: ${filtered.length} из ${allColors.length}`;
 
-  colors.forEach(color => {
-    const button = document.createElement("button");
-    button.className = "palette-color";
-    button.style.background = color;
-    button.title = color.toUpperCase();
-
-    button.addEventListener("click", () => {
-      $("draw-color").value = color;
-      $("match-color").value = color;
-      $("match-hex").value = color.toUpperCase();
-      erasing = false;
-      $("eraser").textContent = "Ластик";
-    });
-
-    container.append(button);
-  });
+  $("color-grid").innerHTML = filtered.map(color => `
+    <button class="palette-color"
+      style="background:${color}"
+      data-palette-color="${color}"
+      title="${color}"
+      aria-label="Выбрать ${color}">
+    </button>
+  `).join("");
 }
 
-$("palette-search").addEventListener("input", renderPalette);
+$("palette-search").addEventListener("input", renderColorGrid);
 
-// Запуск
-renderMarkers();
-renderDrawings();
-renderPalette();
-renderHarmony("analogous");
+$("color-grid").addEventListener("click", event => {
+  const button = event.target.closest("[data-palette-color]");
+  if (!button) return;
+
+  $("brush-color").value = button.dataset.paletteColor;
+  erasing = false;
+  $("eraser").textContent = "Ластик";
+});
+
+/* =================================
+   СОХРАНЁННЫЕ РАБОТЫ
+   ================================= */
+
+function renderSaved() {
+  const list = $("saved-list");
+
+  const paletteHTML = palettes.map(palette => `
+    <div class="saved-card">
+      <div style="flex:1">
+        <strong>${escapeHTML(palette.name)}</strong>
+        <div>${escapeHTML(palette.date)}</div>
+        <small>${palette.items.length} цветов</small>
+        <div class="button-group">
+          <button data-open-palette="${escapeHTML(palette.id)}">
+            Открыть палитру
+          </button>
+          <button data-delete-palette="${escapeHTML(palette.id)}">
+            Удалить
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  const drawingHTML = drawings.map(drawing => `
+    <div class="saved-card">
+      <img src="${drawing.image}" alt="Рисунок">
+      <div style="flex:1;min-width:0">
+        <strong>${escapeHTML(drawing.name)}</strong>
+        <div>${escapeHTML(drawing.date)}</div>
+        <button data-open-drawing="${escapeHTML(drawing.id)}">
+          Открыть
+        </button>
+        <button data-delete-drawing="${escapeHTML(drawing.id)}">
+          Удалить
+        </button>
+      </div>
+    </div>
+  `).join("");
+
+  list.innerHTML = `
+    <h3>🎨 Палитры</h3>
+    ${paletteHTML || "<p>Сохранённых палитр пока нет.</p>"}
+    <h3>✏️ Рисунки</h3>
+    ${drawingHTML || "<p>Сохранённых рисунков пока нет.</p>"}
+  `;
+}
+
+$("saved-list").addEventListener("click", event => {
+  const openPalette = event.target.closest("[data-open-palette]");
+  const deletePalette = event.target.closest("[data-delete-palette]");
+  const openDrawing = event.target.closest("[data-open-drawing]");
+  const deleteDrawing = event.target.closest("[data-delete-drawing]");
+
+  if (openPalette) {
+    const palette = palettes.find(p => p.id === openPalette.dataset.openPalette);
+    if (!palette) return;
+
+    currentNumberPalette = palette.items.map(item => ({ ...item }));
+
+    document.querySelector('[data-tab="numbers"]').click();
+    renderNumberPalette();
+  }
+
+  if (deletePalette) {
+    palettes = palettes.filter(p => p.id !== deletePalette.dataset.deletePalette);
+    writeStorage(STORAGE_PALETTES, palettes);
+    renderSaved();
+  }
+
+  if (openDrawing) {
+    const drawing = drawings.find(d => d.id === openDrawing.dataset.openDrawing);
+    if (!drawing) return;
+
+    const img = new Image();
+    img.onload = () => {
+      rememberCanvas();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      document.querySelector('[data-tab="drawing"]').click();
+    };
+    img.src = drawing.image;
+  }
+
+  if (deleteDrawing) {
+    drawings = drawings.filter(d => d.id !== deleteDrawing.dataset.deleteDrawing);
+    writeStorage(STORAGE_DRAWINGS, drawings);
+    renderSaved();
+  }
+});
+
+/* =================================
+   КОПИРОВАНИЕ ЦВЕТОВ
+   ================================= */
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest("[data-copy-color]");
+  if (!button) return;
+
+  const color = button.dataset.copyColor;
+
+  try {
+    await navigator.clipboard.writeText(color);
+    notify("Цвет скопирован: " + color);
+  } catch {
+    notify("Цвет: " + color);
+  }
+});
+
+/* =================================
+   ЗАПУСК
+   ================================= */
+
+renderCatalog();
+renderColorGrid();
+renderHarmony("pastel");
+renderSaved();
+
+console.log("Барашек рисует 3.0 готов! 🐑");
