@@ -1,164 +1,229 @@
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff2f8">
-  <title>Барашек рисует 3.0 🐑</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="header">
-    <div class="logo">🐑 Барашек рисует</div>
-    <p>Твоя цветная мастерская</p>
-  </header>
+* {
+  box-sizing: border-box;
+}
 
-  <main>
-    <section class="welcome">
-      <h1>Привет, художник! 💗</h1>
-      <p>Подбирай цвета, находи маркеры и создавай красоту.</p>
-    </section>
+body {
+  margin: 0;
+  background: #fff7fb;
+  color: #493b48;
+  font-family: Arial, sans-serif;
+}
 
-    <nav class="navigation">
-      <button class="tab active" data-tab="numbers">🔢 По номерам</button>
-      <button class="tab" data-tab="catalog">🖍️ Маркеры</button>
-      <button class="tab" data-tab="picker">🌈 Подбор цвета</button>
-      <button class="tab" data-tab="harmony">🎨 Сочетания</button>
-      <button class="tab" data-tab="drawing">✏️ Рисование</button>
-      <button class="tab" data-tab="saved">💾 Сохранённое</button>
-    </nav>
+.header {
+  padding: 28px 15px;
+  text-align: center;
+  background: linear-gradient(135deg, #ffd6e8, #e8d9ff);
+}
 
-    <!-- РАСКРАСКА ПО НОМЕРАМ -->
-    <section class="page panel" id="numbers">
-      <h2>🔢 Подбор цветов по номерам</h2>
-      <p>Загрузи раскраску и введи номера участков. Барашек подберёт палитру.</p>
+.header h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
 
-      <label for="number-image">Твоя картинка</label>
-      <input type="file" id="number-image" accept="image/*">
+.header p {
+  margin: 0;
+}
 
-      <div id="number-preview" class="preview">
-        Здесь появится твоя картинка 🖼️
-      </div>
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
 
-      <label for="number-list">Номера на картинке</label>
-      <input id="number-list" placeholder="Например: 1, 2, 3, 4, 5">
+button,
+.tab {
+  border: 0;
+  border-radius: 13px;
+  padding: 12px 16px;
+  background: #f3dced;
+  color: #493b48;
+  font-size: 14px;
+  cursor: pointer;
+}
 
-      <label for="number-style">Стиль палитры</label>
-      <select id="number-style">
-        <option value="pastel">Нежная пастель</option>
-        <option value="bright">Яркая</option>
-        <option value="natural">Натуральная</option>
-        <option value="dark">Глубокие оттенки</option>
-        <option value="random">Разноцветная</option>
-      </select>
+button:active {
+  transform: scale(.97);
+}
 
-      <button id="make-palette">Подобрать цвета 💗</button>
-      <div id="number-palette"></div>
-      <button id="save-palette">Сохранить палитру</button>
-    </section>
+.tab {
+  white-space: nowrap;
+}
 
-    <!-- КАТАЛОГ МАРКЕРОВ -->
-    <section class="page panel" id="catalog" hidden>
-      <h2>🖍️ Мои маркеры</h2>
-      <p>Добавляй маркеры и создавай собственную базу.</p>
+.tab.active {
+  background: #db9fc5;
+  color: white;
+}
 
-      <input id="catalog-search" placeholder="Поиск по номеру, названию или HEX">
+main {
+  width: min(950px, 94%);
+  margin: 20px auto;
+}
 
-      <label for="marker-brand">Бренд</label>
-      <select id="marker-brand">
-        <option>Copic</option>
-        <option>Ohuhu</option>
-        <option>Touch</option>
-        <option>TouchFive</option>
-        <option>Arrtx</option>
-        <option>Winsor & Newton</option>
-        <option>Sketchmarker</option>
-        <option>Prismacolor</option>
-        <option>Tombow</option>
-        <option>Другой</option>
-      </select>
+.page {
+  display: none;
+  padding: 20px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px #d9b6cc30;
+}
 
-      <label for="marker-code">Номер или название</label>
-      <input id="marker-code" placeholder="Например, R27">
+.page.active {
+  display: block;
+}
 
-      <label for="marker-hex">Цвет</label>
-      <input type="color" id="marker-hex" value="#e879a9">
+h2 {
+  color: #a65d91;
+  margin-top: 0;
+}
 
-      <button id="add-marker">Добавить маркер</button>
-      <div id="catalog-list"></div>
-    </section>
+h3 {
+  color: #a65d91;
+}
 
-    <!-- ПОДБОР ЦВЕТА -->
-    <section class="page panel" id="picker" hidden>
-      <h2>🌈 Подбор похожего цвета</h2>
-      <p>Выбери цвет и найди ближайшие оттенки среди своих маркеров.</p>
+input,
+select {
+  display: block;
+  max-width: 100%;
+  margin: 9px 0 18px;
+  padding: 11px;
+  border: 1px solid #e8c7dc;
+  border-radius: 10px;
+  background: #fffafd;
+  color: #493b48;
+}
 
-      <input type="color" id="target-color" value="#e879a9">
-      <input id="target-hex" placeholder="#E879A9">
+input[type="color"] {
+  width: 65px;
+  height: 45px;
+  padding: 3px;
+}
 
-      <button id="search-similar">Найти похожие маркеры</button>
-      <div id="similar-results"></div>
-    </section>
+input[type="range"] {
+  width: min(300px, 100%);
+}
 
-    <!-- СОЧЕТАНИЯ -->
-    <section class="page panel" id="harmony" hidden>
-      <h2>🎨 Сочетания цветов</h2>
-      <p>Создавай красивые цветовые палитры.</p>
+#make-palette,
+#save-palette,
+#add-marker,
+#search-similar {
+  background: #d88dbb;
+  color: white;
+  font-weight: bold;
+  margin: 12px 0;
+}
 
-      <input type="color" id="harmony-base" value="#e879a9">
+.preview {
+  min-height: 120px;
+  margin: 18px 0;
+  padding: 12px;
+  border: 2px dashed #e8b9d5;
+  border-radius: 15px;
+  text-align: center;
+  overflow: hidden;
+}
 
-      <div class="button-group">
-        <button data-harmony="pastel">Пастельная</button>
-        <button data-harmony="analog">Соседние</button>
-        <button data-harmony="contrast">Контрастная</button>
-        <button data-harmony="triad">Триада</button>
-      </div>
+.preview img,
+.preview canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  border-radius: 10px;
+}
 
-      <div id="harmony-list"></div>
-    </section>
+#number-list,
+#catalog-list,
+#similar-results,
+#harmony-list,
+#saved-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
 
-    <!-- РИСОВАЛКА -->
-    <section class="page panel" id="drawing" hidden>
-      <h2>✏️ Моя рисовалка</h2>
+.number-color,
+.color-card,
+.saved-card {
+  padding: 10px;
+  border: 1px solid #f0d5e5;
+  border-radius: 12px;
+  background: #fffafd;
+}
 
-      <div class="tools">
-        <label for="brush-color">Цвет</label>
-        <input type="color" id="brush-color" value="#e879a9">
+.number-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
-        <label for="brush-size">Кисть</label>
-        <input type="range" id="brush-size" min="1" max="40" value="5">
-        <span id="brush-label">5</span>
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
 
-        <button id="eraser">Ластик</button>
-        <button id="undo">Отменить</button>
-        <button id="clear">Очистить</button>
-      </div>
+.harmony-buttons,
+.drawing-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
 
-      <div class="canvas-wrap">
-        <canvas id="canvas" width="1000" height="650"></canvas>
-      </div>
+#canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid #e8c7dc;
+  border-radius: 12px;
+  background: white;
+  touch-action: none;
+}
 
-      <div class="button-group">
-        <button id="download">Скачать рисунок</button>
-        <button id="save-drawing">Сохранить</button>
-      </div>
+#color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+  gap: 7px;
+  margin: 15px 0;
+}
 
-      <h3>Палитра оттенков</h3>
-      <input id="palette-search" placeholder="Поиск по HEX">
-      <div id="palette-count"></div>
-      <div id="color-grid"></div>
-    </section>
+#color-grid button {
+  width: 100%;
+  height: 35px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #ddc6d5;
+}
 
-    <!-- СОХРАНЁННОЕ -->
-    <section class="page panel" id="saved" hidden>
-      <h2>💾 Мои работы</h2>
-      <div id="saved-list"></div>
-    </section>
-  </main>
+footer {
+  padding: 20px;
+  text-align: center;
+  color: #a65d91;
+}
 
-  <footer>С любовью, твой Барашек 🐑💗</footer>
+[hidden] {
+  display: none !important;
+}
 
-  <script src="app.js"></script>
-</body>
-</html>
+@media (max-width: 600px) {
+  .header h1 {
+    font-size: 24px;
+  }
+
+  .page {
+    padding: 15px;
+  }
+
+  button {
+    padding: 11px 13px;
+  }
+}
