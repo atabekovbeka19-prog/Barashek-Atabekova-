@@ -2,129 +2,98 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff4e8">
-  <meta name="description" content="Барашек рисует — приложение для творчества.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/sheep.svg" type="image/svg+xml">
+  <meta name="description" content="Барашек рисует — рисовалка и коллекция маркеров">
+  <title>Барашек рисует 🐑</title>
   <link rel="stylesheet" href="styles.css">
-  <title>Барашек рисует</title>
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <img src="assets/sheep.svg" alt="">
+    <div class="sheep">🐑</div>
     <div>
       <h1>Барашек рисует</h1>
-      <p>Твой уютный помощник для творчества</p>
+      <p>Твоя творческая мастерская</p>
     </div>
   </div>
-  <span class="free">БЕСПЛАТНО</span>
 </header>
 
 <main>
   <section class="hero">
-    <div>
-      <span class="eyebrow">ТВОРЧЕСТВО НАЧИНАЕТСЯ ЗДЕСЬ</span>
-      <h2>Рисуй, выбирай цвета<br>и фантазируй!</h2>
-      <p>Более тысячи оттенков ждут тебя!</p>
-    </div>
-    <img class="hero-sheep" src="assets/sheep.svg" alt="Барашек">
+    <h2>Рисуй, мечтай и создавай!</h2>
+    <p>Тысячи оттенков и любимые маркеры в одном месте.</p>
   </section>
 
-  <nav class="tabs" aria-label="Разделы">
-    <button class="tab active" data-tab="draw">🎨 Рисовалка</button>
-    <button class="tab" data-tab="match">Подбор цвета</button>
-    <button class="tab" data-tab="collection">Мои маркеры</button>
-    <button class="tab" data-tab="saved">Мои страницы</button>
+  <nav class="tabs">
+    <button class="tab active" data-tab="draw">🎨 Рисование</button>
+    <button class="tab" data-tab="collection">🖍️ Маркеры</button>
+    <button class="tab" data-tab="saved">❤️ Мои рисунки</button>
   </nav>
 
   <section id="draw" class="panel">
-    <h2>Моя рисовалка 🐑</h2>
-    <p class="muted">Выбирай цвет и рисуй пальцем или мышкой!</p>
-
+    <h2>Моя рисовалка</h2>
     <div class="draw-tools">
-      <label>Цвет
-        <input id="draw-color" type="color" value="#ff4081">
-      </label>
-      <label>Размер кисти
-        <input id="brush-size" type="range" min="1" max="60" value="8">
-      </label>
+      <label>Цвет <input id="draw-color" type="color" value="#ff4081"></label>
+      <label>Размер кисти <input id="brush-size" type="range" min="1" max="60" value="8"></label>
       <span id="brush-value">8 px</span>
     </div>
-
     <div class="draw-actions">
-      <button id="eraser" class="small secondary">🧽 Ластик</button>
-      <button id="undo" class="small secondary">↩ Отменить</button>
-      <button id="clear-canvas" class="small secondary">🗑 Очистить</button>
-      <button id="download-drawing" class="primary">⬇ Скачать рисунок</button>
+      <button id="eraser">🧽 Ластик</button>
+      <button id="undo">↩ Отменить</button>
+      <button id="clear-canvas">🗑 Очистить</button>
+      <button id="download-drawing" class="primary">⬇ Скачать</button>
+      <button id="save-drawing">❤️ Сохранить</button>
     </div>
-
     <div class="canvas-wrap">
       <canvas id="drawing-canvas" width="1000" height="650"></canvas>
     </div>
 
-    <h3>🌈 Моя палитра — 1024 цвета</h3>
-    <input id="palette-search" type="search" placeholder="Найти цвет или HEX-код...">
-    <p class="muted" id="palette-count">1024 цвета</p>
+    <h3>🌈 Палитра — 1024 оттенка</h3>
+    <input id="palette-search" type="search" placeholder="Поиск цвета по HEX...">
+    <p id="palette-count" class="muted"></p>
     <div id="color-palette" class="color-palette"></div>
-  </section>
-
-  <section id="match" class="panel" hidden>
-    <h2>1. Добавь страницу</h2>
-    <p class="muted">Выбери фотографию раскраски.</p>
-    <label class="upload" for="photo">
-      <span class="upload-icon">＋</span>
-      <strong>Выбрать фотографию</strong>
-      <small>JPG, PNG или HEIC</small>
-    </label>
-    <input id="photo" type="file" accept="image/*" capture="environment" hidden>
-
-    <div id="preview-wrap" class="preview-wrap" hidden>
-      <img id="preview" alt="Загруженная страница">
-      <button id="remove-photo" class="small secondary">Убрать фото</button>
-    </div>
-
-    <div class="rule"></div>
-    <h2>2. Введи код цвета</h2>
-    <p class="muted">Например, YR3, 105 или любой код.</p>
-    <div class="code-row">
-      <input id="color-code" maxlength="24" placeholder="Например, YR3">
-      <button id="find-color" class="primary">Найти маркер</button>
-    </div>
-    <div id="match-result" class="result muted">Результат появится здесь.</div>
-    <p class="hint">Код можно ввести вручную.</p>
   </section>
 
   <section id="collection" class="panel" hidden>
     <h2>Моя коллекция маркеров</h2>
-    <p class="muted">Добавляй свои маркеры.</p>
-    <div class="form-grid">
-      <label>Бренд<input id="brand" placeholder="Ohuhu"></label>
-      <label>Название / код<input id="marker-name" placeholder="YR3"></label>
-      <label>Цвет<input id="marker-color" type="color" value="#f39a54"></label>
-    </div>
-    <button id="add-marker" class="primary full">Добавить маркер</button>
+    <label>Бренд
+      <select id="brand">
+        <option value="Copic">Copic</option>
+        <option value="Ohuhu">Ohuhu</option>
+        <option value="Touch">Touch</option>
+        <option value="TouchFive">TouchFive</option>
+        <option value="Winsor & Newton">Winsor & Newton</option>
+        <option value="Posca">Posca</option>
+        <option value="Sketchmarker">Sketchmarker</option>
+        <option value="Arrtx">Arrtx</option>
+        <option value="Tombow">Tombow</option>
+        <option value="Prismacolor">Prismacolor</option>
+        <option value="ShinHan">ShinHan</option>
+        <option value="Sakura">Sakura</option>
+        <option value="Faber-Castell">Faber-Castell</option>
+        <option value="Arteza">Arteza</option>
+        <option value="Другой бренд">Другой бренд</option>
+      </select>
+    </label>
+    <label>Код или название маркера
+      <input id="marker-name" placeholder="Например, YR3">
+    </label>
+    <label>Цвет маркера
+      <input id="marker-color" type="color" value="#f39a54">
+    </label>
+    <button id="add-marker" class="primary">Добавить маркер</button>
     <div id="marker-list" class="marker-list"></div>
   </section>
 
   <section id="saved" class="panel" hidden>
-    <h2>Мои страницы</h2>
-    <p class="muted">Твои сохранённые фотографии.</p>
-    <div id="saved-list" class="saved-list">
-      <p class="muted">Пока ничего не сохранено.</p>
-    </div>
-    <p class="hint">Данные хранятся на этом устройстве.</p>
-  </section>
-
-  <section class="note">
-    <strong>🐑 Маленькими шагами — к большой коллекции!</strong>
-    <p>Рисуй, экспериментируй и создавай красивые рисунки!</p>
+    <h2>Мои рисунки ❤️</h2>
+    <div id="saved-list"></div>
   </section>
 </main>
 
-<footer>«Барашек рисует» · Бесплатный проект для творчества</footer>
+<footer>🐑 Барашек рисует · Твоя творческая мастерская</footer>
 <script src="app.js"></script>
 </body>
 </html>
