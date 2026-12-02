@@ -4,133 +4,160 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff3f7">
-  <title>Барашек рисует 🐑</title>
+  <meta name="theme-color" content="#fff2f8">
+  <title>Барашек рисует 3.0 🐑</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">🐑 Барашек рисует</div>
-    <p>Твоя маленькая цветная мастерская</p>
+  <header class="header">
+    <div class="logo">🐑 Барашек рисует</div>
+    <p>Твоя цветная мастерская</p>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="welcome">
       <h1>Привет, художник! 💗</h1>
-      <p>Подбирай маркеры, ищи оттенки и создавай рисунки.</p>
+      <p>Подбирай цвета, находи маркеры и создавай красоту.</p>
     </section>
 
-    <nav class="tabs">
-      <button class="tab active" data-tab="match">🌈 Подбор цвета</button>
-      <button class="tab" data-tab="markers">🖍️ Маркеры</button>
-      <button class="tab" data-tab="photo">📸 Фото</button>
+    <nav class="navigation">
+      <button class="tab active" data-tab="numbers">🔢 По номерам</button>
+      <button class="tab" data-tab="catalog">🖍️ Маркеры</button>
+      <button class="tab" data-tab="picker">🌈 Подбор цвета</button>
       <button class="tab" data-tab="harmony">🎨 Сочетания</button>
-      <button class="tab" data-tab="draw">✏️ Рисование</button>
-      <button class="tab" data-tab="saved">💾 Мои рисунки</button>
+      <button class="tab" data-tab="drawing">✏️ Рисование</button>
+      <button class="tab" data-tab="saved">💾 Сохранённое</button>
     </nav>
 
-    <section class="panel" id="match">
-      <h2>🌈 Подбор маркера по цвету</h2>
-      <p>Выбери оттенок — сайт найдёт похожие цвета из твоей базы маркеров.</p>
-      <label for="match-color">Выбери цвет</label>
-      <input type="color" id="match-color" value="#e879a9">
-      <label for="match-hex">Или введи HEX-код</label>
-      <input type="text" id="match-hex" placeholder="#E879A9">
-      <button id="find-match">Найти похожие маркеры</button>
-      <div id="match-results"></div>
+    <!-- РАСКРАСКА ПО НОМЕРАМ -->
+    <section class="page panel" id="numbers">
+      <h2>🔢 Подбор цветов по номерам</h2>
+      <p>Загрузи раскраску и введи номера участков. Барашек подберёт палитру.</p>
+
+      <label for="number-image">Твоя картинка</label>
+      <input type="file" id="number-image" accept="image/*">
+
+      <div id="number-preview" class="preview">
+        Здесь появится твоя картинка 🖼️
+      </div>
+
+      <label for="number-list">Номера на картинке</label>
+      <input id="number-list" placeholder="Например: 1, 2, 3, 4, 5">
+
+      <label for="number-style">Стиль палитры</label>
+      <select id="number-style">
+        <option value="pastel">Нежная пастель</option>
+        <option value="bright">Яркая</option>
+        <option value="natural">Натуральная</option>
+        <option value="dark">Глубокие оттенки</option>
+        <option value="random">Разноцветная</option>
+      </select>
+
+      <button id="make-palette">Подобрать цвета 💗</button>
+      <div id="number-palette"></div>
+      <button id="save-palette">Сохранить палитру</button>
     </section>
 
-    <section class="panel" id="markers" hidden>
-      <h2>🖍️ База маркеров</h2>
-      <p>Добавляй свои маркеры и ищи их по бренду, номеру или названию.</p>
-      <input id="marker-search" type="search" placeholder="Поиск маркера...">
-      <label for="brand">Бренд</label>
-      <select id="brand">
+    <!-- КАТАЛОГ МАРКЕРОВ -->
+    <section class="page panel" id="catalog" hidden>
+      <h2>🖍️ Мои маркеры</h2>
+      <p>Добавляй маркеры и создавай собственную базу.</p>
+
+      <input id="catalog-search" placeholder="Поиск по номеру, названию или HEX">
+
+      <label for="marker-brand">Бренд</label>
+      <select id="marker-brand">
         <option>Copic</option>
         <option>Ohuhu</option>
         <option>Touch</option>
         <option>TouchFive</option>
-        <option>Winsor & Newton</option>
-        <option>Posca</option>
-        <option>Sketchmarker</option>
         <option>Arrtx</option>
-        <option>Tombow</option>
+        <option>Winsor & Newton</option>
+        <option>Sketchmarker</option>
         <option>Prismacolor</option>
-        <option>ShinHan</option>
-        <option>Sakura</option>
-        <option>Faber-Castell</option>
-        <option>Arteza</option>
-        <option>Другой бренд</option>
+        <option>Tombow</option>
+        <option>Другой</option>
       </select>
-      <label for="marker-name">Номер или название</label>
-      <input id="marker-name" placeholder="Например, R27 или Rose Red">
-      <label for="marker-color">Цвет маркера</label>
-      <input type="color" id="marker-color" value="#e879a9">
+
+      <label for="marker-code">Номер или название</label>
+      <input id="marker-code" placeholder="Например, R27">
+
+      <label for="marker-hex">Цвет</label>
+      <input type="color" id="marker-hex" value="#e879a9">
+
       <button id="add-marker">Добавить маркер</button>
-      <div id="marker-list"></div>
+      <div id="catalog-list"></div>
     </section>
 
-    <section class="panel" id="photo" hidden>
-      <h2>📸 Определение цвета по фото</h2>
-      <p>Загрузи фотографию и нажми на нужный участок, чтобы определить его цвет.</p>
-      <input type="file" id="photo-input" accept="image/*">
-      <div id="photo-area">
-        <canvas id="photo-canvas"></canvas>
-      </div>
-      <div id="photo-result">
-        <span id="photo-swatch"></span>
-        <strong id="photo-hex">Цвет пока не выбран</strong>
-        <button id="copy-photo-color" disabled>Копировать HEX</button>
-      </div>
+    <!-- ПОДБОР ЦВЕТА -->
+    <section class="page panel" id="picker" hidden>
+      <h2>🌈 Подбор похожего цвета</h2>
+      <p>Выбери цвет и найди ближайшие оттенки среди своих маркеров.</p>
+
+      <input type="color" id="target-color" value="#e879a9">
+      <input id="target-hex" placeholder="#E879A9">
+
+      <button id="search-similar">Найти похожие маркеры</button>
+      <div id="similar-results"></div>
     </section>
 
-    <section class="panel" id="harmony" hidden>
-      <h2>🎨 Цветовые сочетания</h2>
-      <p>Выбери основной цвет и посмотри подходящие сочетания.</p>
-      <input type="color" id="harmony-color" value="#e879a9">
-      <div class="harmony-options">
-        <button data-harmony="complement">Дополнительные</button>
-        <button data-harmony="analogous">Соседние</button>
+    <!-- СОЧЕТАНИЯ -->
+    <section class="page panel" id="harmony" hidden>
+      <h2>🎨 Сочетания цветов</h2>
+      <p>Создавай красивые цветовые палитры.</p>
+
+      <input type="color" id="harmony-base" value="#e879a9">
+
+      <div class="button-group">
+        <button data-harmony="pastel">Пастельная</button>
+        <button data-harmony="analog">Соседние</button>
+        <button data-harmony="contrast">Контрастная</button>
         <button data-harmony="triad">Триада</button>
-        <button data-harmony="mono">Монохромные</button>
       </div>
-      <div id="harmony-results"></div>
+
+      <div id="harmony-list"></div>
     </section>
 
-    <section class="panel" id="draw" hidden>
+    <!-- РИСОВАЛКА -->
+    <section class="page panel" id="drawing" hidden>
       <h2>✏️ Моя рисовалка</h2>
-      <div class="draw-tools">
-        <label for="draw-color">Цвет кисти</label>
-        <input type="color" id="draw-color" value="#e879a9">
-        <label for="brush-size">Толщина</label>
+
+      <div class="tools">
+        <label for="brush-color">Цвет</label>
+        <input type="color" id="brush-color" value="#e879a9">
+
+        <label for="brush-size">Кисть</label>
         <input type="range" id="brush-size" min="1" max="40" value="5">
-        <span id="brush-value">5</span>
+        <span id="brush-label">5</span>
+
         <button id="eraser">Ластик</button>
         <button id="undo">Отменить</button>
-        <button id="clear-canvas">Очистить</button>
+        <button id="clear">Очистить</button>
       </div>
+
       <div class="canvas-wrap">
-        <canvas id="drawing-canvas" width="1000" height="650"></canvas>
+        <canvas id="canvas" width="1000" height="650"></canvas>
       </div>
-      <div class="draw-actions">
-        <button id="download-drawing">Скачать рисунок</button>
-        <button id="save-drawing">Сохранить рисунок</button>
+
+      <div class="button-group">
+        <button id="download">Скачать рисунок</button>
+        <button id="save-drawing">Сохранить</button>
       </div>
-      <h3>🌈 Палитра из 1024 оттенков</h3>
-      <input id="palette-search" placeholder="Поиск цвета по HEX...">
-      <p id="palette-count"></p>
-      <div id="color-palette" class="color-palette"></div>
+
+      <h3>Палитра оттенков</h3>
+      <input id="palette-search" placeholder="Поиск по HEX">
+      <div id="palette-count"></div>
+      <div id="color-grid"></div>
     </section>
 
-    <section class="panel" id="saved" hidden>
-      <h2>💾 Мои рисунки</h2>
+    <!-- СОХРАНЁННОЕ -->
+    <section class="page panel" id="saved" hidden>
+      <h2>💾 Мои работы</h2>
       <div id="saved-list"></div>
     </section>
   </main>
 
-  <footer>
-    Сделано с любовью 💗 Барашек рисует
-  </footer>
+  <footer>С любовью, твой Барашек 🐑💗</footer>
 
   <script src="app.js"></script>
 </body>
