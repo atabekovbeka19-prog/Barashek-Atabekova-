@@ -1,99 +1,137 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff4e8">
-  <meta name="description" content="Барашек рисует — рисовалка и коллекция маркеров">
+  <meta name="theme-color" content="#fff3f7">
   <title>Барашек рисует 🐑</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <div class="sheep">🐑</div>
-    <div>
-      <h1>Барашек рисует</h1>
-      <p>Твоя творческая мастерская</p>
-    </div>
-  </div>
-</header>
+  <header class="top">
+    <div class="brand">🐑 Барашек рисует</div>
+    <p>Твоя маленькая цветная мастерская</p>
+  </header>
 
-<main>
-  <section class="hero">
-    <h2>Рисуй, мечтай и создавай!</h2>
-    <p>Тысячи оттенков и любимые маркеры в одном месте.</p>
-  </section>
+  <main>
+    <section class="hero">
+      <h1>Привет, художник! 💗</h1>
+      <p>Подбирай маркеры, ищи оттенки и создавай рисунки.</p>
+    </section>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="draw">🎨 Рисование</button>
-    <button class="tab" data-tab="collection">🖍️ Маркеры</button>
-    <button class="tab" data-tab="saved">❤️ Мои рисунки</button>
-  </nav>
+    <nav class="tabs">
+      <button class="tab active" data-tab="match">🌈 Подбор цвета</button>
+      <button class="tab" data-tab="markers">🖍️ Маркеры</button>
+      <button class="tab" data-tab="photo">📸 Фото</button>
+      <button class="tab" data-tab="harmony">🎨 Сочетания</button>
+      <button class="tab" data-tab="draw">✏️ Рисование</button>
+      <button class="tab" data-tab="saved">💾 Мои рисунки</button>
+    </nav>
 
-  <section id="draw" class="panel">
-    <h2>Моя рисовалка</h2>
-    <div class="draw-tools">
-      <label>Цвет <input id="draw-color" type="color" value="#ff4081"></label>
-      <label>Размер кисти <input id="brush-size" type="range" min="1" max="60" value="8"></label>
-      <span id="brush-value">8 px</span>
-    </div>
-    <div class="draw-actions">
-      <button id="eraser">🧽 Ластик</button>
-      <button id="undo">↩ Отменить</button>
-      <button id="clear-canvas">🗑 Очистить</button>
-      <button id="download-drawing" class="primary">⬇ Скачать</button>
-      <button id="save-drawing">❤️ Сохранить</button>
-    </div>
-    <div class="canvas-wrap">
-      <canvas id="drawing-canvas" width="1000" height="650"></canvas>
-    </div>
+    <section class="panel" id="match">
+      <h2>🌈 Подбор маркера по цвету</h2>
+      <p>Выбери оттенок — сайт найдёт похожие цвета из твоей базы маркеров.</p>
+      <label for="match-color">Выбери цвет</label>
+      <input type="color" id="match-color" value="#e879a9">
+      <label for="match-hex">Или введи HEX-код</label>
+      <input type="text" id="match-hex" placeholder="#E879A9">
+      <button id="find-match">Найти похожие маркеры</button>
+      <div id="match-results"></div>
+    </section>
 
-    <h3>🌈 Палитра — 1024 оттенка</h3>
-    <input id="palette-search" type="search" placeholder="Поиск цвета по HEX...">
-    <p id="palette-count" class="muted"></p>
-    <div id="color-palette" class="color-palette"></div>
-  </section>
-
-  <section id="collection" class="panel" hidden>
-    <h2>Моя коллекция маркеров</h2>
-    <label>Бренд
+    <section class="panel" id="markers" hidden>
+      <h2>🖍️ База маркеров</h2>
+      <p>Добавляй свои маркеры и ищи их по бренду, номеру или названию.</p>
+      <input id="marker-search" type="search" placeholder="Поиск маркера...">
+      <label for="brand">Бренд</label>
       <select id="brand">
-        <option value="Copic">Copic</option>
-        <option value="Ohuhu">Ohuhu</option>
-        <option value="Touch">Touch</option>
-        <option value="TouchFive">TouchFive</option>
-        <option value="Winsor & Newton">Winsor & Newton</option>
-        <option value="Posca">Posca</option>
-        <option value="Sketchmarker">Sketchmarker</option>
-        <option value="Arrtx">Arrtx</option>
-        <option value="Tombow">Tombow</option>
-        <option value="Prismacolor">Prismacolor</option>
-        <option value="ShinHan">ShinHan</option>
-        <option value="Sakura">Sakura</option>
-        <option value="Faber-Castell">Faber-Castell</option>
-        <option value="Arteza">Arteza</option>
-        <option value="Другой бренд">Другой бренд</option>
+        <option>Copic</option>
+        <option>Ohuhu</option>
+        <option>Touch</option>
+        <option>TouchFive</option>
+        <option>Winsor & Newton</option>
+        <option>Posca</option>
+        <option>Sketchmarker</option>
+        <option>Arrtx</option>
+        <option>Tombow</option>
+        <option>Prismacolor</option>
+        <option>ShinHan</option>
+        <option>Sakura</option>
+        <option>Faber-Castell</option>
+        <option>Arteza</option>
+        <option>Другой бренд</option>
       </select>
-    </label>
-    <label>Код или название маркера
-      <input id="marker-name" placeholder="Например, YR3">
-    </label>
-    <label>Цвет маркера
-      <input id="marker-color" type="color" value="#f39a54">
-    </label>
-    <button id="add-marker" class="primary">Добавить маркер</button>
-    <div id="marker-list" class="marker-list"></div>
-  </section>
+      <label for="marker-name">Номер или название</label>
+      <input id="marker-name" placeholder="Например, R27 или Rose Red">
+      <label for="marker-color">Цвет маркера</label>
+      <input type="color" id="marker-color" value="#e879a9">
+      <button id="add-marker">Добавить маркер</button>
+      <div id="marker-list"></div>
+    </section>
 
-  <section id="saved" class="panel" hidden>
-    <h2>Мои рисунки ❤️</h2>
-    <div id="saved-list"></div>
-  </section>
-</main>
+    <section class="panel" id="photo" hidden>
+      <h2>📸 Определение цвета по фото</h2>
+      <p>Загрузи фотографию и нажми на нужный участок, чтобы определить его цвет.</p>
+      <input type="file" id="photo-input" accept="image/*">
+      <div id="photo-area">
+        <canvas id="photo-canvas"></canvas>
+      </div>
+      <div id="photo-result">
+        <span id="photo-swatch"></span>
+        <strong id="photo-hex">Цвет пока не выбран</strong>
+        <button id="copy-photo-color" disabled>Копировать HEX</button>
+      </div>
+    </section>
 
-<footer>🐑 Барашек рисует · Твоя творческая мастерская</footer>
-<script src="app.js"></script>
+    <section class="panel" id="harmony" hidden>
+      <h2>🎨 Цветовые сочетания</h2>
+      <p>Выбери основной цвет и посмотри подходящие сочетания.</p>
+      <input type="color" id="harmony-color" value="#e879a9">
+      <div class="harmony-options">
+        <button data-harmony="complement">Дополнительные</button>
+        <button data-harmony="analogous">Соседние</button>
+        <button data-harmony="triad">Триада</button>
+        <button data-harmony="mono">Монохромные</button>
+      </div>
+      <div id="harmony-results"></div>
+    </section>
+
+    <section class="panel" id="draw" hidden>
+      <h2>✏️ Моя рисовалка</h2>
+      <div class="draw-tools">
+        <label for="draw-color">Цвет кисти</label>
+        <input type="color" id="draw-color" value="#e879a9">
+        <label for="brush-size">Толщина</label>
+        <input type="range" id="brush-size" min="1" max="40" value="5">
+        <span id="brush-value">5</span>
+        <button id="eraser">Ластик</button>
+        <button id="undo">Отменить</button>
+        <button id="clear-canvas">Очистить</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="drawing-canvas" width="1000" height="650"></canvas>
+      </div>
+      <div class="draw-actions">
+        <button id="download-drawing">Скачать рисунок</button>
+        <button id="save-drawing">Сохранить рисунок</button>
+      </div>
+      <h3>🌈 Палитра из 1024 оттенков</h3>
+      <input id="palette-search" placeholder="Поиск цвета по HEX...">
+      <p id="palette-count"></p>
+      <div id="color-palette" class="color-palette"></div>
+    </section>
+
+    <section class="panel" id="saved" hidden>
+      <h2>💾 Мои рисунки</h2>
+      <div id="saved-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    Сделано с любовью 💗 Барашек рисует
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
